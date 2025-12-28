@@ -1,4 +1,4 @@
-load("@envoy_repo//:compiler.bzl", "LLVM_PATH")
+load("@envoy_repo//:compiler.bzl", "LLVM_PATH", "USE_SYSROOT")
 load("@envoy_toolshed//repository:utils.bzl", "arch_alias")
 load("@toolchains_llvm//toolchain:rules.bzl", "llvm_toolchain")
 
@@ -18,6 +18,6 @@ def envoy_toolchains():
         sysroot = {
             "linux-x86_64": "@sysroot_linux_amd64//:sysroot",
             "linux-aarch64": "@sysroot_linux_arm64//:sysroot",
-        },
+        } if USE_SYSROOT else {},
         toolchain_roots = {"": LLVM_PATH} if LLVM_PATH else {},
     )

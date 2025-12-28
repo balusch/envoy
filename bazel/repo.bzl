@@ -93,7 +93,13 @@ def _envoy_repo_impl(repository_ctx):
     llvm_path = repository_ctx.os.environ.get("BAZEL_LLVM_PATH", "")
     local_llvm = "True" if llvm_path else "False"
 
-    repository_ctx.file("compiler.bzl", "LLVM_PATH = '%s'" % (llvm_path))
+    use_sysroot_env = repository_ctx.os.environ.get("ENVOY_USE_SYSROOT", "1")
+    use_sysroot = "False" if use_sysroot_env in ["0", "false", "False", "no", "NO"] else "True"
+
+    repository_ctx.file(
+        "compiler.bzl",
+        "LLVM_PATH = '%s'\nUSE_SYSROOT = %s" % (llvm_path, use_sysroot),
+    )
     repository_ctx.file("version.bzl", "VERSION = '%s'\nAPI_VERSION = '%s'" % (version, api_version))
     repository_ctx.file("path.bzl", "PATH = '%s'" % repo_version_path.dirname)
     repository_ctx.file("envoy_repo.py", "PATH = '%s'\nVERSION = '%s'\nAPI_VERSION = '%s'" % (repo_version_path.dirname, version, api_version))
